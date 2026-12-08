@@ -15,6 +15,11 @@ def get_app_dir() -> str:
     return os.path.dirname(os.path.abspath(__file__))
 
 
+def get_bundle_dir() -> str:
+    """Return the bundled resources directory (_MEIPASS in PyInstaller 6+ or app_dir)."""
+    return getattr(sys, "_MEIPASS", get_app_dir())
+
+
 def get_data_dir() -> str:
     """Return directory for persistent app data (history.json, temp mobile files)."""
     data_dir = os.path.join(get_app_dir(), "data")

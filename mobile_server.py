@@ -16,7 +16,7 @@ import qrcode
 from flask import Flask, jsonify, render_template, request, send_file
 from werkzeug.serving import make_server
 
-from config import get_app_dir, get_data_dir
+from config import get_bundle_dir, get_data_dir
 from engine import CancelledError, DownloadEngine
 
 TEMP_TTL_SECONDS = 3600  # Clean up temp downloads older than 1 hour
@@ -53,7 +53,7 @@ def cleanup_stale_temp_dirs(temp_root: str, max_age_seconds: int = TEMP_TTL_SECO
 
 def create_mobile_app(engine: DownloadEngine, temp_dir: str) -> tuple[Flask, dict]:
     """Create the Flask app and task state dictionary."""
-    template_folder = os.path.join(get_app_dir(), "templates")
+    template_folder = os.path.join(get_bundle_dir(), "templates")
     flask_app = Flask(__name__, template_folder=template_folder)
     os.makedirs(temp_dir, exist_ok=True)
     cleanup_stale_temp_dirs(temp_dir)
