@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TubeFlow Mobile • YouTube İndirici</title>
+    <meta name="theme-color" content="#0F0F12">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <style>
+        :root {
+            --bg: #0F0F12;
+            --card: #18181D;
+            --border: #282832;
+            --red: #E50914;
+            --red-hover: #C20710;
+            --green: #10893E;
+            --green-hover: #0D6B30;
+            --text: #FFFFFF;
+            --muted: #A1A1AA;
+            --dim: #71717A;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px 12px 40px;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 2px;
+        }
+        .logo-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-badge {
+            background: linear-gradient(135deg, #FF3333, #CC0000);
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(229, 9, 20, 0.35);
+        }
+        .logo-text h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+        .logo-text p { font-size: 11px; color: var(--muted); }
+        .server-pill {
+            background: rgba(16, 137, 62, 0.14);
+            border: 1px solid rgba(46, 204, 113, 0.35);
+            color: #2ECC71;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #2ECC71;
+            box-shadow: 0 0 8px #2ECC71;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .card-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        input[type="text"] {
+            width: 100%;
+            background: #111115;
+            border: 1px solid #30303C;
+            border-radius: 12px;
+            padding: 13px 38px 13px 14px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--red); }
+        .clear-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--dim);
+            font-size: 16px;
+            padding: 4px 6px;
+            cursor: pointer;
+            display: none;
+        }
+        .btn-row { display: flex; gap: 8px; }
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+        button:active:not(:disabled) { transform: scale(0.98); }
+        button:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-paste { background: #262630; color: #fff; flex: 1; }
+        .btn-fetch { background: var(--red); color: #fff; flex: 1.4; }
+        .preview-card { display: none; }
+        .thumb-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #111;
+        }
+        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+        .duration-badge {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .video-meta h3 { font-size: 15px; font-weight: 700; line-height: 1.35; }
+        .video-meta p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .format-selector {
+            display: flex;
+            background: #111115;
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+        .format-tab {
+            flex: 1;
+            padding: 10px;
+            border-radius: 9px;
+            font-size: 13px;
+            color: var(--muted);
+            background: transparent;
+        }
+        .format-tab.active {
+            background: var(--red);
+            color: #fff;
+        }
+        select {
+            width: 100%;
+            background: #111115;
+            border: 1px solid #30303C;
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+        }
+        .btn-download {
+            background: var(--green);
+            color: #fff;
+            padding: 15px;
+            font-size: 15px;
+            flex: 1;
+        }
+        .btn-cancel {
+            background: #A22824;
+            color: #fff;
+            padding: 15px 16px;
+            display: none;
+        }
+        .progress-box { display: none; flex-direction: column; gap: 8px; }
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #25252D;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10893E, #2ECC71);
+            transition: width 0.25s;
+        }
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .status-msg { font-size: 12px; color: var(--dim); text-align: center; }
+        .status-msg.error { color: #F87171; }
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="logo-wrap">
+            <div class="logo-badge">▶</div>
+            <div class="logo-text">
+                <h1>TubeFlow</h1>
+                <p>Yerel Ağ Mobil İndirici</p>
+            </div>
+        </div>
+        <div class="server-pill"><div class="dot"></div><span>PC Motoru Aktif</span></div>
+    </header>
+
+    <div class="card">
+        <div class="card-title">YouTube Bağlantısı</div>
+        <div class="input-wrapper">
+            <input type="text" id="urlInput" placeholder="https://youtube.com/... linkini yapıştırın">
+            <button class="clear-btn" id="clearBtn" type="button">✕</button>
+        </div>
+        <div class="btn-row">
+            <button class="btn-paste" id="pasteBtn" type="button">📋 Yapıştır</button>
+            <button class="btn-fetch" id="fetchBtn" type="button">🔍 Bilgi Getir</button>
+        </div>
+    </div>
+
+    <div class="card preview-card" id="previewCard">
+        <div class="thumb-box">
+            <img id="thumbImg" src="" alt="Önizleme">
+            <div class="duration-badge" id="durationBadge">00:00</div>
+        </div>
+        <div class="video-meta">
+            <h3 id="videoTitle">Video Başlığı</h3>
+            <p id="channelMeta">Kanal • İzlenme</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">İndirme Ayarları</div>
+        <div class="format-selector">
+            <button class="format-tab active" id="tabVideo" type="button" onclick="setMode('mp4')">🎬 Video (MP4)</button>
+            <button class="format-tab" id="tabAudio" type="button" onclick="setMode('mp3')">🎵 Müzik (MP3)</button>
+        </div>
+        <select id="qualitySelect">
+            <option value="En Yüksek Kalite">En Yüksek Kalite</option>
+            <option value="1080p (Full HD)">1080p (Full HD)</option>
+            <option value="720p (HD)">720p (HD)</option>
+            <option value="480p">480p</option>
+            <option value="360p">360p</option>
+        </select>
+    </div>
+
+    <div class="card">
+        <div class="btn-row">
+            <button class="btn-download" id="downloadBtn" type="button" onclick="startDownload()">🚀 Telefona İndir</button>
+            <button class="btn-cancel" id="cancelBtn" type="button" onclick="cancelDownload()">İptal</button>
+        </div>
+        <div class="progress-box" id="progressBox">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+            <div class="progress-stats">
+                <span id="progressPercent">%0</span>
+                <span id="progressSpeed">--</span>
+                <span id="progressEta">Kalan: --</span>
+            </div>
+        </div>
+        <div class="status-msg" id="statusMsg">Dosya doğrudan telefonunuzun İndirilenler klasörüne aktarılır.</div>
+    </div>
+</div>
+
+<script>
+    let currentMode = 'mp4';
+    let currentTaskId = null;
+    let pollTimer = null;
+    let lastResolutions = ['En Yüksek Kalite', '1080p (Full HD)', '720p (HD)', '480p', '360p'];
+
+    const el = (id) => document.getElementById(id);
+    const urlInput = el('urlInput');
+    const clearBtn = el('clearBtn');
+    const fetchBtn = el('fetchBtn');
+    const qualitySelect = el('qualitySelect');
+    const downloadBtn = el('downloadBtn');
+    const cancelBtn = el('cancelBtn');
+    const statusMsg = el('statusMsg');
+
+    function setStatus(text, isError = false) {
+        statusMsg.textContent = text;
+        statusMsg.classList.toggle('error', isError);
+    }
+
+    urlInput.addEventListener('input', () => {
+        clearBtn.style.display = urlInput.value ? 'block' : 'none';
+    });
+    urlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') fetchVideoInfo();
+    });
+
+    clearBtn.addEventListener('click', () => {
+        urlInput.value = '';
+        clearBtn.style.display = 'none';
+        el('previewCard').style.display = 'none';
+    });
+
+    el('pasteBtn').addEventListener('click', async () => {
+        try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+                const text = (await navigator.clipboard.readText()).trim();
+                if (text) {
+                    urlInput.value = text;
+                    clearBtn.style.display = 'block';
+                    fetchVideoInfo();
+                    return;
+                }
+            }
+        } catch (_) {}
+        urlInput.focus();
+    });
+
+    fetchBtn.addEventListener('click', fetchVideoInfo);
+
+    function populateQualities() {
+        qualitySelect.innerHTML = '';
+        const list = currentMode === 'mp3'
+            ? ['320 kbps (Çok Yüksek)', '256 kbps (Yüksek)', '192 kbps (Standart)', '128 kbps (Küçük Boyut)']
+            : lastResolutions;
+        list.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = currentMode === 'mp3' ? item.split(' ')[0] : item;
+            opt.textContent = item;
+            qualitySelect.appendChild(opt);
+        });
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+        el('tabVideo').classList.toggle('active', mode === 'mp4');
+        el('tabAudio').classList.toggle('active', mode === 'mp3');
+        populateQualities();
+        if (!downloadBtn.disabled) {
+            downloadBtn.textContent = mode === 'mp3' ? '🎵 Telefona MP3 İndir' : '🚀 Telefona Video İndir';
+        }
+    }
+
+    async function fetchVideoInfo() {
+        const url = urlInput.value.trim();
+        if (!url) return;
+        fetchBtn.disabled = true;
+        fetchBtn.innerHTML = '<div class="spinner"></div> Alınıyor...';
+        setStatus('Video bilgileri çözümleniyor...');
+
+        try {
+            const resp = await fetch(`/api/info?url=${encodeURIComponent(url)}`);
+            const data = await resp.json();
+            if (!data.success) {
+                setStatus(data.error || 'Video bilgisi alınamadı.', true);
+                return;
+            }
+            el('videoTitle').textContent = data.title;
+            el('channelMeta').textContent = `${data.uploader} • ${data.views_str}`;
+            el('durationBadge').textContent = data.duration_str;
+            el('thumbImg').src = data.thumbnail_url || '';
+            el('previewCard').style.display = 'flex';
+            if (data.corrected_url) urlInput.value = data.corrected_url;
+            if (Array.isArray(data.available_resolutions) && data.available_resolutions.length) {
+                lastResolutions = data.available_resolutions;
+                if (currentMode === 'mp4') populateQualities();
+            }
+            setStatus('Hazır. Format ve kaliteyi seçip indirebilirsiniz.');
+        } catch (err) {
+            setStatus('Sunucuya bağlanılamadı: ' + err.message, true);
+        } finally {
+            fetchBtn.disabled = false;
+            fetchBtn.textContent = '🔍 Bilgi Getir';
+        }
+    }
+
+    async function startDownload() {
+        const url = urlInput.value.trim();
+        if (!url) {
+            setStatus('Lütfen bir YouTube bağlantısı girin.', true);
+            return;
+        }
+        downloadBtn.disabled = true;
+        downloadBtn.innerHTML = '<div class="spinner"></div> İndiriliyor...';
+        cancelBtn.style.display = 'flex';
+        el('progressBox').style.display = 'flex';
+        el('progressFill').style.width = '0%';
+        el('progressPercent').textContent = '%0';
+        setStatus('PC motoru indirmeyi başlatıyor...');
+
+        try {
+            const resp = await fetch('/api/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, mode: currentMode, quality: qualitySelect.value }),
+            });
+            const data = await resp.json();
+            if (!data.success) {
+                setStatus(data.error || 'İndirme başlatılamadı.', true);
+                resetControls();
+                return;
+            }
+            currentTaskId = data.task_id;
+            pollProgress(currentTaskId);
+        } catch (err) {
+            setStatus('İstek gönderilemedi: ' + err.message, true);
+            resetControls();
+        }
+    }
+
+    async function cancelDownload() {
+        if (!currentTaskId) return;
+        cancelBtn.disabled = true;
+        setStatus('İptal ediliyor...');
+        try {
+            await fetch(`/api/cancel/${currentTaskId}`, { method: 'POST' });
+        } catch (_) {}
+    }
+
+    function pollProgress(taskId) {
+        clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+            try {
+                const resp = await fetch(`/api/progress/${taskId}`);
+                const data = await resp.json();
+                if (data.status === 'downloading') {
+                    el('progressFill').style.width = `${data.percent}%`;
+                    el('progressPercent').textContent = `%${data.percent.toFixed(1)}`;
+                    el('progressSpeed').textContent = data.speed || '--';
+                    el('progressEta').textContent = data.eta ? `Kalan: ${data.eta}` : 'Kalan: --';
+                    setStatus(`İndiriliyor (${data.size || ''})...`);
+                } else if (data.status === 'processing') {
+                    el('progressFill').style.width = '100%';
+                    el('progressPercent').textContent = '%100';
+                    setStatus('FFmpeg ile birleştiriliyor / dönüştürülüyor...');
+                } else if (data.status === 'completed') {
+                    clearInterval(pollTimer);
+                    el('progressFill').style.width = '100%';
+                    el('progressPercent').textContent = '%100';
+                    setStatus('✅ Tamamlandı! Dosya telefona aktarılıyor...');
+                    window.location.href = `/api/file/${taskId}`;
+                    setTimeout(resetControls, 1500);
+                } else if (data.status === 'cancelled') {
+                    clearInterval(pollTimer);
+                    setStatus('İndirme iptal edildi.');
+                    resetControls();
+                } else if (data.status === 'error') {
+                    clearInterval(pollTimer);
+                    setStatus('Hata: ' + (data.message || 'Bilinmeyen hata'), true);
+                    resetControls();
+                }
+            } catch (_) {}
+        }, 700);
+    }
+
+    function resetControls() {
+        currentTaskId = null;
+        downloadBtn.disabled = false;
+        downloadBtn.textContent = currentMode === 'mp3' ? '🎵 Telefona MP3 İndir' : '🚀 Telefona Video İndir';
+        cancelBtn.style.display = 'none';
+        cancelBtn.disabled = false;
+    }
+</script>
+</body>
+</html>
